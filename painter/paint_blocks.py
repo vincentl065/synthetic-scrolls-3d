@@ -1,7 +1,7 @@
 """GENERATE painted SS3D blocks with the 3D painter. Sources: synth <maps.npz> = exact maps of geometry blocks (make_geometry.py);
 real <cubes.npz> = maps of real cubes (to compare generated and real on the same map). The volume is denoised by overlapping windows of Z slices
 (bell-shaped blending): any height, no seam.
-    python paint_blocks.py <painter.pt> synth|real <in.npz> <out.npz> [n=8] [first=0]      env: STEPS=32 CHURN=30 STYLE=PHerc1545 Z=32 BATCH_VOL=4 SEED=0"""
+    python paint_blocks.py <painter.pt> synth|real <in.npz> <out.npz> [n=8] [first=0]      env: STEPS=32 CHURN=30 STYLE=PHerc1545 Z=32 BATCH_VOL=4 SEED=0   DISTILLED=12|6|3 with the distilled weights (that many Euler steps, no noise added)"""
 import os, sys, time, numpy as np, torch
 from scipy import ndimage as ndi
 from skimage.morphology import skeletonize
@@ -9,7 +9,7 @@ from common import UNet, condition, STYLES, NS
 from inflate import Inflate, denoise3
 from cond3d import synth_map, material
 E = os.environ.get; PT, SRC, INFILE, OUT = sys.argv[1:5]; NB = int(sys.argv[5]) if len(sys.argv) > 5 else 8; I0 = int(sys.argv[6]) if len(sys.argv) > 6 else 0
-STEPS, CHURN, Z, BATCH_VOL, G0 = int(E("STEPS", 32)), float(E("CHURN", 30)), int(E("Z", 32)), int(E("BATCH_VOL", 4)), int(E("SEED", 0)); STY = STYLES.index(E("STYLE", "PHerc1545")) if E("STYLE", "PHerc1545") in STYLES else NS; dev = "cuda"
+STEPS, CHURN, Z, BATCH_VOL, G0 = int(E("STEPS", 32)), float(E("CHURN", 30)), int(E("Z", 32)), int(E("BATCH_VOL", 4)), int(E("SEED", 0)); DIST = int(E("DISTILLED", 0)); STY = STYLES.index(E("STYLE", "PHerc1545")) if E("STYLE", "PHerc1545") in STYLES else NS; dev = "cuda"
 net = UNet(cin=1 + 4); G = Inflate(net); FIB = [False]   # FIB: the checkpoint expects 2 fibre channels (0 = map absent)
 if PT != "2D":
     if PT.endswith(".safetensors"):                                                     # released weights: zm.* and net.* (EMA)
@@ -30,14 +30,16 @@ def volumes(L, D, g, fib=None, mat3=None):
     cond = torch.cat([cond, (torch.from_numpy(mat3).to(dev).float() * 2 - 1)[:, :, None]], 2)
     if FIB[0]: cond = torch.cat([cond, torch.zeros((B, Zt, 2, H, W), device=dev) if fib is None else torch.from_numpy(fib).to(dev).float() * 2 - 1], 2)
     Z0 = list(range(0, max(Zt - Z, 0) + 1, Z // 2)); Z0 = Z0 if Z0[-1] + Z >= Zt else Z0 + [Zt - Z]; hz = torch.hann_window(Z + 2, periodic=False, device=dev)[1:-1].view(1, Z, 1, 1) + 1e-3
-    smx, smn, rho = 80.0, 0.002, 7.0; t = np.arange(STEPS); sig = np.append((smx ** (1 / rho) + t / (STEPS - 1) * (smn ** (1 / rho) - smx ** (1 / rho))) ** rho, 0.0); x = torch.randn((B, Zt, H, W), generator=g, device=dev) * sig[0]
+    smx, smn, rho = 80.0, 0.002, 7.0; t = np.arange(STEPS); sig = np.append((smx ** (1 / rho) + t / (STEPS - 1) * (smn ** (1 / rho) - smx ** (1 / rho))) ** rho, 0.0); sig = np.append((smx ** (1 / rho) + np.arange(24) / 23 * (smn ** (1 / rho) - smx ** (1 / rho))) ** rho, 0.0)[::24 // DIST] if DIST else sig          # distilled painter: DIST Euler steps on the 24-sigma grid
+    x = torch.randn((B, Zt, H, W), generator=g, device=dev) * sig[0]
     def Dv(x, s):
         acc = torch.zeros_like(x); w = torch.zeros((1, Zt, 1, 1), device=dev); sv = torch.full((B,), float(s), device=dev)
         for z0 in Z0:
             for b in range(0, B, BATCH_VOL): acc[b:b + BATCH_VOL, z0:z0 + Z] += denoise3(G, x[b:b + BATCH_VOL, z0:z0 + Z], sv[b:b + BATCH_VOL], cond[b:b + BATCH_VOL, z0:z0 + Z], sty[b:b + BATCH_VOL]) * hz
             w[:, z0:z0 + Z] += hz
         return acc / w
-    for i in range(STEPS):
+    for i in range(len(sig) - 1):
+        if DIST: x = x + (sig[i + 1] - sig[i]) * (x - Dv(x, sig[i])) / sig[i]; continue
         sc, sn = sig[i], sig[i + 1]; gm = min(CHURN / STEPS, 2 ** 0.5 - 1) if 0.05 <= sc <= 50 else 0.0; sh = sc * (1 + gm)
         if gm > 0: x = x + (sh ** 2 - sc ** 2) ** 0.5 * 1.003 * torch.randn(x.shape, generator=g, device=dev)
         d = (x - Dv(x, sh)) / sh; xn = x + (sn - sh) * d

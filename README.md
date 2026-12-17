@@ -29,6 +29,11 @@ Code under MIT; blocks and weights under CC BY-NC 4.0.
    ```
    STYLE=PHerc0306B STEPS=24 python painter/paint_blocks.py ss3d-painter.safetensors synth maps.npz blocks.npz 24 0
    ```
+   **Fast version**: `ss3d-painter-3step.safetensors` is the same painter distilled to 3 network passes per block (about 16 times less network time;
+   blocks about 3 % less sharp, and Prism traces them the same way: numbers and pictures on the painter's page).
+   ```
+   DISTILLED=3 STYLE=PHerc0306B python painter/paint_blocks.py ss3d-painter-3step.safetensors synth maps.npz blocks.npz 24 0
+   ```
 
 ### Training the painter yourself
 

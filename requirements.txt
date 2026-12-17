@@ -6,7 +6,7 @@ numcodecs
 pyarrow
 huggingface_hub
 safetensors
-timm==1.0.20
+timm>=1.0.20
 torchvision
 einops
 matplotlib
