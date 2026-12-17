@@ -1,7 +1,7 @@
 """Overview figure of SS3D (dark background, Okabe-Ito colours, readable by colour-blind people)."""
 import json, numpy as np, sys
 import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
-D = sys.argv[1]; S = json.load(open(D + "/stats_blocks.json")); M = json.load(open(D + "/measures_1545.json"))
+D = sys.argv[1]; S = json.load(open(D + "/stats_blocks.json"))
 BG, FG, GR = "#0f0f11", "#e8e8e8", "#9a9a9a"; BL, OR, VE, GREY, MA, RO = "#56B4E9", "#E69F00", "#009E73", "#8c8c8c", "#0072B2", "#CC79A7"
 plt.rcParams.update({"figure.facecolor": BG, "axes.facecolor": BG, "axes.edgecolor": GR, "axes.labelcolor": FG, "xtick.color": FG, "ytick.color": FG, "text.color": FG, "font.size": 13})
 fig = plt.figure(figsize=(26, 14.5)); gs = fig.add_gridspec(2, 3, hspace=0.42, wspace=0.42, left=0.05, right=0.98, top=0.86, bottom=0.08)
