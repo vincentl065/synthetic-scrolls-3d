@@ -1,0 +1,72 @@
+{
+ "small U-Net, ATLAS-15k labels only": {
+  "line_px": 793348,
+  "pieces": 13301,
+  "share_ge200": 0.6846100324195687,
+  "share_ge500": 0.4783575429697938,
+  "ends_per_1000": 37.32788133328628,
+  "junctions_per_1000": 26.928913919238468,
+  "grey_outside": 97.06610802677955,
+  "grey_pockets": 84.62257795222543
+ },
+ "small U-Net, ATLAS-15k labels + SS3D (old blocks)": {
+  "line_px": 633784,
+  "pieces": 11073,
+  "share_ge200": 0.5100586319629401,
+  "share_ge500": 0.2415980838897795,
+  "ends_per_1000": 34.989838809436655,
+  "junctions_per_1000": 11.526008861063076,
+  "grey_outside": 34.75638224597415,
+  "grey_pockets": 10.779449025322574
+ },
+ "small U-Net, SS3D only": {
+  "line_px": 576109,
+  "pieces": 8293,
+  "share_ge200": 0.4857327346040419,
+  "share_ge500": 0.15865921205882916,
+  "ends_per_1000": 28.779276143924154,
+  "junctions_per_1000": 6.6601979833677305,
+  "grey_outside": 10.542035992643198,
+  "grey_pockets": 1.9322046309992824
+ },
+ "DINOvol, ATLAS-15k labels only": {
+  "line_px": 783237,
+  "pieces": 17230,
+  "share_ge200": 0.7409800609521767,
+  "share_ge500": 0.5907994642745427,
+  "ends_per_1000": 42.580981235564714,
+  "junctions_per_1000": 21.303896521742463,
+  "grey_outside": 101.70101815508394,
+  "grey_pockets": 86.1860454898285
+ },
+ "DINOvol + SS3D (tidy blocks)": {
+  "line_px": 864111,
+  "pieces": 12830,
+  "share_ge200": 0.8308712653814151,
+  "share_ge500": 0.7357712145777567,
+  "ends_per_1000": 32.25164359671385,
+  "junctions_per_1000": 54.848277593966515,
+  "grey_outside": 100.04698632445648,
+  "grey_pockets": 73.26237935529225
+ },
+ "DINOvol + SS3D, fine-tuned (final)": {
+  "line_px": 717013,
+  "pieces": 5925,
+  "share_ge200": 0.8490654981150969,
+  "share_ge500": 0.7248724918516122,
+  "ends_per_1000": 18.797427661702088,
+  "junctions_per_1000": 23.222730968615632,
+  "grey_outside": 18.053347809201863,
+  "grey_pockets": 4.867074796057353
+ },
+ "ATLAS (reference)": {
+  "line_px": 664226,
+  "pieces": 9551,
+  "share_ge200": 0.680077262859328,
+  "share_ge500": 0.4078235419872152,
+  "ends_per_1000": 27.793251092248724,
+  "junctions_per_1000": 11.703847786747282,
+  "grey_outside": 18.772009344995446,
+  "grey_pockets": 16.50514799572343
+ }
+}

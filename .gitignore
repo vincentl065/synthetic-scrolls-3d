@@ -1,0 +1,10 @@
+data/
+banc_det/
+third_party/
+*.pt
+*.npz
+*.npy
+__pycache__/
+*.log
+PAUSE
+STOP*
