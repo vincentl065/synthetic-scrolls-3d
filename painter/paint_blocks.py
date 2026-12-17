@@ -57,5 +57,6 @@ for b0 in range(I0, I0 + NB, BATCH_VOL * 2):
     R.append(volumes(L, D, g, fib, mat3)); LL.append(np.packbits(L, axis=-1)); print(f"{idx[-1] + 1 - I0}/{NB} blocks · {time.time() - t0:.0f} s", flush=True)
     d = dict(gen=np.concatenate(R), traits=np.concatenate(LL), ref=np.concatenate(REF))
     if FR: d["frac"] = np.concatenate(FR)
+    if "winding" in z.files: d["winding"] = z["winding"][I0:idx[-1] + 1]                         # sheet number of every voxel, copied from the geometry file
     np.savez(OUT + ".tmp.npz", **d); os.replace(OUT + ".tmp.npz", OUT)
 print("GEN_DONE", flush=True)

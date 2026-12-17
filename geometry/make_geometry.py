@@ -6,7 +6,7 @@ construction, and every difficulty is a deformation of the field (or a hole in t
 Classes: fused (compact: most gaps between sheets stay closed), medium, loose (packets of sheets separated by large voids),
 tidy (continuous sheets with thin slits; difficulties rare). Spacings and openings calibrated on PHerc1545 (ATLAS-15k lines).
 Env VARIED=1: mixed classes, wider spread of spacing, curvature and undulation.
-Output in the block format: ct (material 150 / air 30), frac = (Phi - rint(Phi)) x 254, genre (class + difficulties of each block).
+Output in the block format: ct (material 150 / air 30), frac = (Phi - rint(Phi)) x 254, winding = rint(Phi) (the sheet number, so the full winding phase is winding + frac / 254), genre (class + difficulties of each block).
     python make_geometry.py <out.npz> [n=8] [side=96] [seed=0] [force=list of difficulties, e.g. fold,fault | -] [class]"""
 import sys, numpy as np
 from scipy import ndimage as ndi
@@ -78,9 +78,9 @@ def block_map():
         for k in rng.choice(np.unique(K[::8, ::8, ::8]), size=min(4, len(np.unique(K[::8, ::8, ::8]))), replace=False): void |= (K == k) & (blob(rng.uniform(8, 14), rng.uniform(0.15, 0.4)) > 0.5)
     mat = (mat | (np.abs(f) * spacing < 2.0)) & ~void & ~hole
     f = np.where(hole, 0.5, f)                                                    # inside a pocket: no sheet
-    return np.where(mat, 150, 30).astype(np.uint8), np.clip(np.rint(f * 254), -127, 127).astype(np.int8), "+".join(EN.get(g, g) for g in genre) or "simple", float(np.median(spacing)), float(1 - mat.mean())
+    return np.where(mat, 150, 30).astype(np.uint8), np.clip(np.rint(f * 254), -127, 127).astype(np.int8), "+".join(EN.get(g, g) for g in genre) or "simple", float(np.median(spacing)), float(1 - mat.mean()), np.rint(Phi).astype(np.int16)
 EN = {"tidy": "tidy", "medium": "medium", "loose": "loose", "fused": "fused", "fold": "fold", "fault": "fault", "pocket": "pocket", "tear": "tear", "crushed": "crushed", "dense": "dense", "simple": "simple"}                                  # English names of the class and difficulties written to the output
-CT, FR, GE = [], [], []
+CT, FR, GE, WI = [], [], [], []
 for k in range(N):
-    ct, fr, ge, es, vi = block_map(); CT.append(ct); FR.append(fr); GE.append(ge); print(k, ge, "| median spacing", round(es, 1), "| void", round(vi, 2), flush=True)
-np.savez_compressed(OUT, ct=np.stack(CT), frac=np.stack(FR), genre=np.array(GE))
+    ct, fr, ge, es, vi, wi = block_map(); CT.append(ct); FR.append(fr); GE.append(ge); WI.append(wi); print(k, ge, "| median spacing", round(es, 1), "| void", round(vi, 2), flush=True)
+np.savez_compressed(OUT, ct=np.stack(CT), frac=np.stack(FR), genre=np.array(GE), winding=np.stack(WI))            # winding = sheet number (integer part of the phase): phase = winding + frac / 254
