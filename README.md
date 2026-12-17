@@ -120,4 +120,4 @@ How it is measured: nobody hand-labelled these slices, so these are counts on ea
 
 ## Licence
 
-MIT (code). The dataset licence is decided separately.
+MIT for the code. CC BY-NC 4.0 for the blocks and the weights (they derive from the Vesuvius Challenge scans).
