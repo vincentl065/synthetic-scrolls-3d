@@ -34,6 +34,10 @@ Code under MIT; blocks and weights under CC BY-NC 4.0.
    ```
    DISTILLED=3 STYLE=PHerc0306B python painter/paint_blocks.py ss3d-painter-3step.safetensors synth maps.npz blocks.npz 24 0
    ```
+   To distil a painter yourself (three rounds, 24 → 12 → 6 → 3 steps, about 45 min per round on one RTX 3090, using the published blocks as data):
+   ```
+   python painter/distill_painter.py ss3d-painter.safetensors <dataset>/data
+   ```
 
 ### Training the painter yourself
 
